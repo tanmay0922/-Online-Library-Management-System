@@ -7,10 +7,6 @@ const bodyParser = require('body-parser');
 // Load environment variables
 dotenv.config();
 
-// Debugging statements to check environment variables
-console.log('Mongo URI:', process.env.MONGO_URI); 
-console.log('JWT Secret:', process.env.JWT_SECRET); 
-
 connectDB();
 
 const app = express();
