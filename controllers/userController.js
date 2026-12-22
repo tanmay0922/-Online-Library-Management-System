@@ -9,7 +9,9 @@ exports.register = async (req, res) => {
         const hashedPassword = bcrypt.hashSync(password, 8);
         const user = new User({ username, name, email, password: hashedPassword, contactNumber });
         await user.save();
-        res.status(201).json(user);
+        // never send the password hash back
+        const { password: _omit, ...safeUser } = user.toObject();
+        res.status(201).json(safeUser);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -37,7 +39,7 @@ exports.login = async (req, res) => {
 // Get all users
 exports.getAllUsers = async (req, res) => {
     try {
-        const users = await User.find();
+        const users = await User.find().select('-password');
         res.status(200).json(users);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -49,7 +51,7 @@ exports.updateUser = async (req, res) => {
     const { id } = req.params;
     const { username, name, email, contactNumber, isAdmin } = req.body;
     try {
-        const user = await User.findByIdAndUpdate(id, { username, name, email, contactNumber, isAdmin }, { new: true });
+        const user = await User.findByIdAndUpdate(id, { username, name, email, contactNumber, isAdmin }, { new: true }).select('-password');
         if (!user) return res.status(404).json({ message: 'User not found' });
         res.status(200).json(user);
     } catch (error) {
